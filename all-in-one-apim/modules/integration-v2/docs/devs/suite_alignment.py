@@ -318,14 +318,16 @@ def validate(all_in_one, distributed, ignore):
             for item in block.classes:
                 name = item.attrs.get("name", "")
                 if remaining[name]:
-                    order.append(name)
+                    order.append(item)
                     remaining[name] -= 1
             return order
 
-        lo, ro = shared_order(left), shared_order(right)
+        left_order, right_order = shared_order(left), shared_order(right)
+        lo = [item.attrs.get("name", "") for item in left_order]
+        ro = [item.attrs.get("name", "") for item in right_order]
         if lo != ro:
             index = next(i for i, names in enumerate(zip(lo, ro)) if names[0] != names[1])
-            node = next(item for item in right.classes if item.attrs.get("name") == ro[index])
+            node = right_order[index]
             difference(d.path, node, f"{key} runner order differs: all-in-one={lo}, distributed={ro}.",
                        "Align runner declaration order in both blocks.")
     for entry in entries:
